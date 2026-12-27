@@ -1562,7 +1562,7 @@ jobs:
       - name: Combine unsigned app
         run: |
           packer_template=()
-          if [[ "$SIGN_BASE_URL" != '-2' ]]; then
+          if [[ -n "$SIGN_BASE_URL" && "$SIGN_BASE_URL" != '-2' && "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ]]; then
             packer_template=(packer-template)
           fi
           tar czf rustdesk-${{ env.VERSION }}-unsigned.tar.gz *.dmg windows-x86_64 windows-aarch64 windows-x86 msi-template "${packer_template[@]}"
