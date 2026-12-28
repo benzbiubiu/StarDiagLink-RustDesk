@@ -3095,7 +3095,10 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.mainGetAppNameSync();
+  final rawName = bind.mainGetAppNameSync();
+  final name = (rawName == 'RustDesk' || rawName == 'StarDiagLink')
+      ? 'StarDiag Link'
+      : rawName;
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;

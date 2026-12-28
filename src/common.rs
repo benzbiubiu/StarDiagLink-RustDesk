@@ -2535,6 +2535,10 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // StarDiag Link v3.0.1: default display/internal app name (no space, valid for install/service paths).
+    if crate::is_rustdesk() {
+        *config::APP_NAME.write().unwrap() = "StarDiagLink".to_owned();
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

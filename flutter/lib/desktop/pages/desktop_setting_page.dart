@@ -2653,7 +2653,8 @@ class _AboutState extends State<_About> {
   @override
   Widget build(BuildContext context) {
     return futureBuilder(future: () async {
-      final license = await bind.mainGetLicense();
+      final license =
+        'Licensed under AGPL-3.0. Source: https://github.com/benzbiubiu/StarDiagLink-RustDesk\n${await bind.mainGetLicense()}';
       final version = await bind.mainGetVersion();
       final buildDate = await bind.mainGetBuildDate();
       final fingerprint = await bind.mainGetFingerprint();
@@ -2705,7 +2706,7 @@ class _AboutState extends State<_About> {
                   ).marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://rustdesk.com');
+                    launchUrlString('https://github.com/benzbiubiu/StarDiagLink-RustDesk');
                   },
                   child: Text(
                     translate('Website'),
