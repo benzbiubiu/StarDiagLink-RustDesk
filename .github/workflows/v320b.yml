@@ -1,0 +1,32 @@
+name: v320b
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,pathlib
+          P=pathlib.Path
+          p='flutter/lib/common.dart';t=P(p).read_text()
+          t=t.replace('0x770071FF','0x77006FCC').replace('0xCC0071FF','0xCC006FCC')
+          i=t.find('static ThemeData lightTheme');j=t.find('static ThemeData darkTheme',i);s=t[i:j]
+          a=s.find('appBarTheme:');b=s.find('),',a)
+          seg=s[a:b].replace('backgroundColor: Colors.white','backgroundColor: Color(0xFF0A1F44)').replace('foregroundColor: Colors.black','foregroundColor: Colors.white')
+          s=s[:a]+seg+s[b:]
+          a=s.find('cardTheme:');b=s.find('),',a)
+          seg=s[a:b].replace('color: grayBg','color: Color(0xFFFFFFFF)').replace('circular(10)','circular(14)')
+          s=s[:a]+seg+s[b:];t=t[:i]+s+t[j:];P(p).write_text(t)
+          p='flutter/lib/desktop/pages/desktop_home_page.dart';t=P(p).read_text()
+          i=t.find('buildIDBoard(BuildContext');s=t[i:i+6000]
+          s=re.sub(r'fontSize:\s*(\d+(?:\.\d+)?)',lambda m:'fontSize: '+str(max(float(m.group(1))+10,20) if float(m.group(1))>=16 else m.group(1)),s)
+          s=s.replace('BorderRadius.circular(10)','BorderRadius.circular(16)')
+          t=t[:i]+s+t[i+6000:];P(p).write_text(t);print('ok')
+          PY
+      - run: |
+          rm .github/workflows/v320b.yml
+          git config user.name benzbiubiu;git config user.email benzbiubiu@gmail.com
+          git add -A;git diff --cached --stat;git commit -m "v3.2.0: title bar, card radius, larger ID";git push
