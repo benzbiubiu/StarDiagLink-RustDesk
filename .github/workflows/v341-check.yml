@@ -1,0 +1,33 @@
+name: v341-check
+on: {push: {paths: ['.github/workflows/v341-check.yml']}}
+permissions: {contents: write}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: contexts and remote button
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          f=pathlib.Path('flutter/lib/desktop/pages/desktop_home_page.dart');s=f.read_text();lines=s.splitlines()
+          for i,l in enumerate(lines):
+              if any(k in l for k in ['端口映射','P2P直连','本机房间码','serverId','远程控制']): print('CTX',i+1,l[:400])
+          if '远程控制' not in s:
+              for i,l in enumerate(lines):
+                  if '端口映射' in l and 'Button' in l:
+                      nl=l.replace('端口映射','远程控制')
+                      nl=re.sub(r'onPressed:\s*\(\)\s*=>[^,]+,', "onPressed: () => DiagLog.add('远程控制'),", nl)
+                      nl=re.sub(r'onPressed:\s*\(\)\s*\{[^}]*\},', "onPressed: () => DiagLog.add('远程控制'),", nl)
+                      print('NEWBTN',nl[:400]); lines.insert(i,nl); break
+              f.write_text('\n'.join(lines)+'\n')
+          PY
+      - name: dart parse
+        run: dart format --output=none flutter/lib/desktop/pages/diag_status_log.dart flutter/lib/desktop/pages/diag_hardware_page.dart flutter/lib/desktop/pages/desktop_home_page.dart
+      - name: commit
+        run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git rm -f --ignore-unmatch .github/workflows/v341-check.yml
+          git add -A; git commit -m 'v3.4.0: left nav remote control entry, syntax checked' || echo nothing
+          git push
