@@ -29,9 +29,9 @@ class _State extends State<DiagHardwarePage>{
   final _target=TextEditingController(text:'10.126.126.1');
   List<_Entry> _entries=[];bool _scanning=false;bool _peer=false;String _msg='';DiagHardwareConfig? _cfg;
   @override void initState(){super.initState();_init();}
-  Future<void> _init()async{try{_cfg=await DiagHardwareConfig.load();_target.text=_cfg!.remoteIP;}catch(_){} _scan();}
+  Future<void> _init()async{try{_cfg=await DiagHardwareMappingStore.load();}catch(_){} _scan();}
   @override void dispose(){_target.dispose();super.dispose();}
-  Future<void> _saveTarget()async{final c=_cfg;if(c==null)return;try{await DiagHardwareConfig.save(DiagHardwareConfig(networkName:c.networkName,networkSecret:c.networkSecret,localIP:c.localIP,remoteIP:_target.text.trim(),ports:c.ports,autoStart:c.autoStart));}catch(_){}}
+  Future<void> _saveTarget()async{final c=_cfg;if(c==null)return;try{await DiagHardwareMappingStore.save(c.copyWith(networkName:c.networkName));}catch(_){}}
   Future<void> _scan()async{
     setState((){_scanning=true;_msg=_peer?'正在扫描被控端开放端口…':'正在扫描本机 TCP 监听端口…';});
     try{final list=_peer?await _scanPeer():await _scanLocal();
