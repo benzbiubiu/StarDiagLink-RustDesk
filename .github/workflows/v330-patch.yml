@@ -25,7 +25,7 @@ jobs:
           sub('libs/portable/Cargo.toml', 'version = "3.2.1"', 'version = "3.3.0"')
           sub('flutter/pubspec.yaml', 'version: 3.2.1+77', 'version: 3.3.0+78')
           lock = root/'Cargo.lock'; s = lock.read_text()
-          for pkg in ('rustdesk', 'portable'):
+          for pkg in ('rustdesk',):
               pat = re.compile(r'(name = "' + pkg + r'"\nversion = ")3\.2\.1(")')
               s, n = pat.subn(r'\g<1>3.3.0\g<2>', s)
               assert n == 1, f'Cargo.lock {pkg}: {n} replacements'
