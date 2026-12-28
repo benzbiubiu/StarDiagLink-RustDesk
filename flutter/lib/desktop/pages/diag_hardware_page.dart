@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import 'diag_status_log.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'diag_hardware_mapping.dart';
@@ -27,14 +28,14 @@ class _Forwarder{
 class DiagHardwarePage extends StatefulWidget{const DiagHardwarePage({super.key});@override State<DiagHardwarePage> createState()=>_State();}
 class _State extends State<DiagHardwarePage>{
   final _target=TextEditingController(text:'10.126.126.1');
-  List<_Entry> _entries=[];bool _scanning=false;bool _peer=false;String _msg='';DiagHardwareConfig? _cfg;
+  List<_Entry> _entries=[];bool _scanning=false;bool _peer=true;String _msg='';DiagHardwareConfig? _cfg;
   @override void initState(){super.initState();_init();}
   Future<void> _init()async{try{_cfg=await DiagHardwareMappingStore.load();}catch(_){} _scan();}
   @override void dispose(){_target.dispose();super.dispose();}
   Future<void> _saveTarget()async{final c=_cfg;if(c==null)return;try{await DiagHardwareMappingStore.save(c.copyWith(networkName:c.networkName));}catch(_){}}
   Future<void> _scan()async{
     setState((){_scanning=true;_msg=_peer?'正在扫描被控端开放端口…':'正在扫描本机 TCP 监听端口…';});
-    try{final list=_peer?await _scanPeer():await _scanLocal();
+    DiagLog.add('进入端口映射，自动扫描被控端全部开放端口 1-65535');DiagLog.setStatus('扫描被控端中');try{final list=await _scanPeer();DiagLog.add('扫描完成，发现 ${list.length} 个开放端口，勾选即可映射');DiagLog.setStatus('扫描完成，待勾选映射');
       for(final e in list){if(_Forwarder.servers.containsKey(e.port)){e.selected=true;e.status=_status(e.port);}}
       if(mounted)setState((){_entries=list;_msg='扫描完成：共 ${list.length} 个开放端口，勾选即映射到本机同端口';});
     }catch(e){if(mounted)setState(()=>_msg='扫描失败：$e');}
@@ -58,13 +59,13 @@ class _State extends State<DiagHardwarePage>{
   }
   Future<List<_Entry>> _scanPeer()async{
     final host=_target.text.trim();final found=<_Entry>[];
-    for(int base=1;base<=10000;base+=256){
+    for(int base=1;base<=65535;base+=512){
       final batch=<Future<void>>[];
-      for(int p=base;p<base+256&&p<=10000;p++){
+      for(int p=base;p<base+512&&p<=65535;p++){
         batch.add(()async{try{final s=await Socket.connect(host,p,timeout:const Duration(milliseconds:250));s.destroy();found.add(_Entry(p,'被控端 $host 开放'));}catch(_){}}());
       }
       await Future.wait(batch);
-      if(mounted)setState(()=>_msg='正在扫描被控端 $host：已扫 ${base+255>10000?10000:base+255}/10000，发现 ${found.length} 个');
+      if(mounted)setState(()=>_msg='正在扫描被控端 $host：已扫 ${base+511>65535?65535:base+511}/65535，发现 ${found.length} 个');
     }
     return found..sort((a,b)=>a.port.compareTo(b.port));
   }
@@ -79,12 +80,10 @@ class _State extends State<DiagHardwarePage>{
     return Scaffold(backgroundColor:_pageBg,body:Column(children:[
       Container(width:double.infinity,color:_titleBar,padding:const EdgeInsets.fromLTRB(20,16,20,16),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('端口映射',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold)),
-        SizedBox(height:4),Text('自动扫描开放端口，勾选后映射到本机同端口（TCP 转发）',style:TextStyle(color:Color(0xFFBFD6F2),fontSize:13))])),
+        SizedBox(height:4),Text('进页自动扫描被控端全部开放端口（1-65535），直接列表勾选映射，勾选后映射到本机同端口（TCP 转发）',style:TextStyle(color:Color(0xFFBFD6F2),fontSize:13))])),
       Padding(padding:const EdgeInsets.all(16),child:Card(elevation:1,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
-          ChoiceChip(label:const Text('本机监听'),selected:!_peer,onSelected:_scanning?null:(_){setState(()=>_peer=false);_scan();}),
           const SizedBox(width:8),
-          ChoiceChip(label:const Text('被控端开放'),selected:_peer,onSelected:_scanning?null:(_){setState(()=>_peer=true);_scan();}),
           const SizedBox(width:16),
           Expanded(child:TextField(controller:_target,decoration:const InputDecoration(labelText:'被控端地址（转发目标）',isDense:true,border:OutlineInputBorder()))),
           const SizedBox(width:12),

@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart'; import 'diag_hardware_page.dart';
+import 'diag_status_log.dart';
 import 'wireguard_p2p_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
@@ -184,7 +185,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildRightPane(BuildContext context) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: ConnectionPage(),
+      child: Column(children: [const PeerRoomField(), const Expanded(child: ConnectionPage()), const DiagBottomBar()]),
     );
   }
 
