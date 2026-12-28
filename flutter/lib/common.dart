@@ -255,7 +255,7 @@ class MyTheme {
   static const Color primary = Color(0xFF006FCC);
   static const Color darkText = Color(0xFF12233F);
   static const Color accent = Color(0xFF006FCC);
-  static const Color accent50 = Color(0x770071FF);
+  static const Color accent50 = Color(0x77006FCC);
   static const Color accent80 = Color(0xAA0071FF);
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
