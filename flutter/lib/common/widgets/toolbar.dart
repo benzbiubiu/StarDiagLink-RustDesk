@@ -1499,7 +1499,7 @@ bool showVirtualDisplayMenu(FFI ffi) {
   if (ffi.ffiModel.pi.platform != kPeerPlatformWindows) {
     return false;
   }
-  if (!ffi.ffiModel.pi.isInstalled) {
+  if (false) { // v3.1.0 portable-by-default: no forced install / UAC prompt
     return false;
   }
   // Plugging or unplugging a monitor changes the host's desktop layout.
