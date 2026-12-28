@@ -2535,6 +2535,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // StarDiagLink v3.2.1: prefilled self-hosted ID/Relay server, key and WebSocket (user-changeable defaults).
+    {
+        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+        for (k, v) in [
+            ("custom-rendezvous-server", "nathan-rd.go.altare.global"),
+            ("relay-server", "nathan-rd.go.altare.global"),
+            ("key", "djxvfaSS3VDjq3PySSqcFakYToq375r0xTIrK4cjsoE="),
+            ("allow-websocket", "Y"),
+        ] {
+            defaults.entry(k.to_owned()).or_insert_with(|| v.to_owned());
+        }
+    }
     // StarDiag Link v3.0.1: default display/internal app name (no space, valid for install/service paths).
     if crate::is_rustdesk() {
         *config::APP_NAME.write().unwrap() = "StarDiagLink".to_owned();
