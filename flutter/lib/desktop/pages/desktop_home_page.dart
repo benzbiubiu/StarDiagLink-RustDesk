@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart'; import 'diag_hardware_page.dart';
+import 'wireguard_p2p_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
@@ -93,7 +94,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context), const SizedBox(height: 12), OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagHardwarePage())), icon: const Icon(Icons.settings_input_component), label: const Text('端口映射')), const SizedBox(height: 8), const Text('免安装便携版：解压直接运行，无需安装', style: TextStyle(fontSize: 12)),
-      FutureBuilder<Widget>(
+      OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WireGuardP2pPage())), icon: const Icon(Icons.hub), label: const Text('P2P直连 · WireGuard组网')), const SizedBox(height: 12),
+              FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
         builder: (_, data) {
