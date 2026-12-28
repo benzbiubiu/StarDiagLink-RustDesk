@@ -233,7 +233,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         style: const TextStyle(
                           fontFamily: 'WorkSans',
                           fontWeight: FontWeight.bold,
-                          fontSize: 30,
+                          fontSize: 38,
                           color: MyTheme.idColor,
                         ),
                         decoration: InputDecoration(

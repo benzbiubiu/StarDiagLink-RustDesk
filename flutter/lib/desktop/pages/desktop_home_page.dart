@@ -92,7 +92,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context), const SizedBox(height: 12), OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagHardwarePage())), icon: const Icon(Icons.settings_input_component), label: const Text('诊断硬件映射')), const SizedBox(height: 8), const Text('免安装便携版：解压直接运行，无需安装', style: TextStyle(fontSize: 12)),
+      if (!isOutgoingOnly) buildPasswordBoard(context), const SizedBox(height: 12), OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagHardwarePage())), icon: const Icon(Icons.settings_input_component), label: const Text('端口映射')), const SizedBox(height: 8), const Text('免安装便携版：解压直接运行，无需安装', style: TextStyle(fontSize: 12)),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
