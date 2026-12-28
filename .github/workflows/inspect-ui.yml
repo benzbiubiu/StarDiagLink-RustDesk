@@ -1,0 +1,23 @@
+name: inspect-ui
+on: {workflow_dispatch: {}, push: {paths: ['.github/workflows/inspect-ui.yml']}}
+permissions: {contents: write}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: grep context
+        run: |
+          grep -rn --include='*.dart' -E '工位|房间码|实时日志|连接状态|端口映射|P2P直连|远程控制|本机ID|对方ID' flutter/lib | head -n 300
+          echo ===HOME-STRUCTURE===
+          grep -n -E 'class |Widget build|_tab|selected|NavigationRail|Row\(|Column\(' flutter/lib/desktop/pages/desktop_home_page.dart | head -n 200
+          echo ===DIAG-FILES===
+          ls flutter/lib/desktop/pages/ | grep -i diag
+          wc -l flutter/lib/desktop/pages/desktop_home_page.dart flutter/lib/desktop/pages/diag_*.dart
+      - name: self delete
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git rm .github/workflows/inspect-ui.yml
+          git commit -m 'chore: remove inspect workflow'
+          git push
